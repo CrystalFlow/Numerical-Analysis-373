@@ -1,4 +1,5 @@
 import sympy as sp
+import matplotlib.pyplot as plt
 
 t = sp.Symbol('t')
 y = sp.Symbol('y')
@@ -7,17 +8,19 @@ y = sp.Symbol('y')
 User Inputs
 """
 #f(t, y), right side of the ODE y' = f(t, y)
-function = 10 - y**2 / 20
+function = y - sp.sin(t) - sp.cos(t)
 #Initial time
 t_0 = 0
 #Initial condition, y(t_0)
-y_0 = 0
+y_0 = 1
 #Final time
-T = 1
-#Number of steps
-N = [10, 100, 1000]
+T = 10
+#Number of steps (h = 0.1)
+N = [100]
 #Exact solution y(t), used for the error calculation
-exact_solution = 10 * sp.sqrt(2) * sp.tanh(t / sp.sqrt(2))
+exact_solution = sp.cos(t)
+#Step counts to draw on the plot
+plot_N = [100]
 
 
 #Fourth Order Runge-Kutta Method
@@ -68,3 +71,19 @@ if __name__ == "__main__":
         h = (T - t_0) / steps
         print(f"N = {steps}, h = {h}: C ≈ {errors[index] / h**4}")
     print()
+
+
+    #Plot of the solution on [t_0, T]
+    exact_f = sp.lambdify(t, exact_solution, "numpy")
+    t_dense = [t_0 + (T - t_0) * i / 400 for i in range(401)]
+    plt.plot(t_dense, [float(exact_f(x)) for x in t_dense], "k-", label="Exact solution")
+    for steps in plot_N:
+        ts, ys = RK4(function, t_0, y_0, T, steps)
+        plt.plot([float(x) for x in ts], [float(v) for v in ys], "o--", markersize=4,
+                 label=f"RK4, N = {steps} (h = {(T - t_0) / steps:g})")
+    plt.xlabel("t")
+    plt.ylabel("y(t)")
+    plt.title("RK4 vs. exact solution")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
